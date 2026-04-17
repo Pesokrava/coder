@@ -55,10 +55,10 @@ resource "coder_agent" "main" {
 }
 
 resource "coder_script" "dev_tools" {
-  agent_id     = coder_agent.main.id
-  display_name = "Install Dev Tools"
-  icon         = "/icon/terminal.svg"
-  script = <<-SCRIPT
+  agent_id           = coder_agent.main.id
+  display_name       = "Install Dev Tools"
+  icon               = "/icon/terminal.svg"
+  script             = <<-SCRIPT
     #!/bin/bash
     set -euo pipefail
     export HOME=/home/${local.username}
@@ -102,10 +102,6 @@ resource "coder_script" "dev_tools" {
           - libssl-dev
           - libffi-dev
           - python3-dev
-          - tmux
-          - ripgrep
-          - fd-find
-          - fzf
           - jq
           - stow
           - zsh
@@ -192,6 +188,37 @@ resource "coder_script" "dev_tools" {
     - name: Install rust-analyzer via brew
       community.general.homebrew:
         name: rust-analyzer
+        state: present
+        path: "{{ brew_prefix }}/bin"
+
+    # ── CLI tools via brew ────────────────────────────────────────────────────
+    - name: Install fzf via brew
+      community.general.homebrew:
+        name: fzf
+        state: present
+        path: "{{ brew_prefix }}/bin"
+
+    - name: Install ripgrep via brew
+      community.general.homebrew:
+        name: ripgrep
+        state: present
+        path: "{{ brew_prefix }}/bin"
+
+    - name: Install fd via brew
+      community.general.homebrew:
+        name: fd
+        state: present
+        path: "{{ brew_prefix }}/bin"
+
+    - name: Install tmux via brew
+      community.general.homebrew:
+        name: tmux
+        state: present
+        path: "{{ brew_prefix }}/bin"
+
+    - name: Install lazygit via brew
+      community.general.homebrew:
+        name: lazygit
         state: present
         path: "{{ brew_prefix }}/bin"
 
@@ -360,8 +387,8 @@ resource "libvirt_domain" "workspace" {
           }
         }
         target = {
-          bus  = "sata"
-          dev  = "sda"
+          bus = "sata"
+          dev = "sda"
         }
       }
     ]
