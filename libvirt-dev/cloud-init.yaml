@@ -1,0 +1,50 @@
+#cloud-config
+
+package_update: false
+package_upgrade: false
+package_reboot_if_required: false
+
+apt:
+  primary:
+    - arches: [amd64, default]
+      uri: http://at.archive.ubuntu.com/ubuntu
+
+users:
+  - name: ${username}
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    groups: [sudo]
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID2ryP0SXIwXE7+G3Zevku7gywWddbeQTO32fmGGuUR7 mstubian223@gmail.com
+
+write_files:
+  - path: /etc/systemd/system/coder-agent.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Coder Agent
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      User=${username}
+      ExecStart=/usr/local/bin/coder-agent agent
+      Environment=CODER_AGENT_TOKEN=${agent_token}
+      Environment=CODER_AGENT_URL=${access_url}
+      Restart=always
+      RestartSec=10
+
+      [Install]
+      WantedBy=multi-user.target
+
+bootcmd:
+  - mkdir -p /usr/local/bin
+  - curl -fsSL '${access_url}/bin/coder-linux-amd64' -o /usr/local/bin/coder-agent && chmod +x /usr/local/bin/coder-agent || true
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable coder-agent
+  - apt-get update -qq
+  - apt-get install -y -qq ansible
+  - systemctl start coder-agent
