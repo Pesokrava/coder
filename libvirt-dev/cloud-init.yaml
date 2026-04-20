@@ -16,7 +16,7 @@ users:
     groups: [sudo]
     lock_passwd: true
     ssh_authorized_keys:
-      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID2ryP0SXIwXE7+G3Zevku7gywWddbeQTO32fmGGuUR7 mstubian223@gmail.com
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGIVLpQm+ha22mN+/9Eb5nilsBIPznezdLVLVxO5hlM8 coder@homeserver
 
 write_files:
   - path: /etc/systemd/system/coder-agent.service

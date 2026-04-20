@@ -7,6 +7,14 @@ terraform {
       source  = "dmacvicar/libvirt"
       version = "~> 0.9"
     }
+    ansible = {
+      source  = "ansible/ansible"
+      version = "~> 1.3"
+    }
+    external = {
+      source  = "hashicorp/external"
+      version = "~> 2.3"
+    }
   }
 }
 
@@ -54,20 +62,7 @@ resource "coder_agent" "main" {
   }
 }
 
-resource "coder_script" "install_ansible" {
-  agent_id           = coder_agent.main.id
-  display_name       = "Install Ansible"
-  icon               = "/icon/terminal.svg"
-  script             = <<-SCRIPT
-    #!/bin/bash
-    set -euo pipefail
 
-    sudo apt-get update -y
-    sudo apt-get install -y ansible
-  SCRIPT
-  run_on_start       = true
-  start_blocks_login = false
-}
 resource "libvirt_volume" "base" {
   name = "ubuntu-24.04-base.qcow2"
   pool = "default"
@@ -231,4 +226,24 @@ resource "libvirt_domain" "workspace" {
       }
     ]
   }
+}
+
+data "external" "vm_ip" {
+  program = ["python3", "${path.module}/get_vm_ip.py"]
+  query = {
+    vm_name = libvirt_domain.workspace.name
+  }
+  depends_on = [libvirt_domain.workspace]
+}
+
+resource "ansible_host" "workspace" {
+  name   = data.external.vm_ip.result["ip"]
+  groups = ["dev"]
+  variables = {
+    ansible_user                 = local.username
+    ansible_ssh_private_key_file = "/home/coder/.ssh/id_ed25519"
+    ansible_ssh_common_args      = "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+    ansible_python_interpreter   = "/usr/bin/python3"
+  }
+  depends_on = [libvirt_domain.workspace]
 }
